@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#e5faff"/><stop offset="1" stop-color="#8da9c7"/></linearGradient></defs>
+  <rect width="640" height="480" rx="36" fill="#101a32"/>
+  <rect x="205" y="48" width="230" height="384" rx="28" fill="url(#g)" stroke="#4debdc" stroke-width="7"/>
+  <rect x="228" y="76" width="184" height="38" rx="10" fill="#273c5d"/>
+  <circle cx="244" cy="95" r="5" fill="#39f5b8"/><circle cx="270" cy="95" r="5" fill="#728aa8"/>
+  <circle cx="320" cy="271" r="92" fill="#172848" stroke="#d4f9ff" stroke-width="12"/>
+  <circle cx="320" cy="271" r="70" fill="#44dce2" opacity=".58"/>
+  <path d="M273 281q47-57 94 0t0 35q-47-57-94 0" fill="none" stroke="#e7ffff" stroke-width="8" opacity=".85"/>
+  <text x="320" y="466" text-anchor="middle" fill="#c8fff1" font-family="sans-serif" font-size="20">Lavadora Balay</text>
+</svg>

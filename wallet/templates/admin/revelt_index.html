@@ -1,0 +1,52 @@
+{% extends "admin/index.html" %}
+{% load i18n %}
+
+{% block extrahead %}{{ block.super }}<meta http-equiv="refresh" content="30">{% endblock %}
+
+{% block content %}
+<div id="revelt-admin-queues">
+  <p class="help">Las solicitudes se actualizan automáticamente cada 30 segundos mientras esta portada esté abierta.</p>
+  <div class="module">
+    <table>
+      <caption>Recargas por acreditar</caption>
+      <thead><tr><th>Referencia</th><th>Usuario</th><th>Importe</th><th>Solicitada</th><th>Acción</th></tr></thead>
+      <tbody>
+        {% for deposit in admin_pending_deposits %}
+          <tr>
+            <td><a href="{% url 'admin:wallet_deposit_change' deposit.pk %}"><strong>{{ deposit.reference }}</strong></a></td>
+            <td>{{ deposit.user.full_name }}<br><small>{{ deposit.user.email }}</small></td>
+            <td>${{ deposit.amount }}</td>
+            <td>{{ deposit.created_at|date:"d/m/Y H:i" }}</td>
+            <td><a href="{% url 'admin:wallet_deposit_change' deposit.pk %}">Revisar y resolver</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5">No hay pagos informados esperando revisión.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div style="padding:10px 12px"><a href="{% url 'admin:wallet_deposit_changelist' %}">Ver todas las recargas</a></div>
+  </div>
+
+  <div class="module">
+    <table>
+      <caption>Retiros solicitados</caption>
+      <thead><tr><th>Usuario</th><th>Importe</th><th>Destino</th><th>Solicitado</th><th>Acción</th></tr></thead>
+      <tbody>
+        {% for withdrawal in admin_pending_withdrawals %}
+          <tr>
+            <td>{{ withdrawal.user.full_name }}<br><small>{{ withdrawal.user.email }}</small></td>
+            <td>${{ withdrawal.amount }}</td>
+            <td>{{ withdrawal.dest_type }} · {{ withdrawal.destination }}</td>
+            <td>{{ withdrawal.created_at|date:"d/m/Y H:i" }}</td>
+            <td><a href="{% url 'admin:wallet_withdrawal_changelist' %}?status__exact=pendiente">Revisar solicitudes</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5">No hay retiros pendientes.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div style="padding:10px 12px"><a href="{% url 'admin:wallet_withdrawal_changelist' %}?status__exact=pendiente">Ir a aprobar o rechazar retiros</a></div>
+  </div>
+</div>
+{{ block.super }}
+{% endblock %}

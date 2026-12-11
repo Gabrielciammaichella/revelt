@@ -1,0 +1,14 @@
+[Unit]
+Description=Revelt (Gunicorn)
+After=network.target postgresql.service
+
+[Service]
+User=revelt
+Group=www-data
+WorkingDirectory=/var/www/revelt
+EnvironmentFile=/var/www/revelt/.env
+ExecStart=/var/www/revelt/.venv/bin/gunicorn revelt.wsgi:application --bind 127.0.0.1:8001 --workers 3 --timeout 30
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
