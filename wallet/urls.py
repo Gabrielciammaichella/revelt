@@ -4,6 +4,7 @@ from . import views
 
 urlpatterns = [
     path("", views.index, name="index"),
+    path("media/<path:media_path>", views.private_media, name="private_media"),
     path("api/register", views.register),
     path("api/login", views.login_view),
     path("api/logout", views.logout_view),

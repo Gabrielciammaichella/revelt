@@ -1,4 +1,5 @@
 import json
+import mimetypes
 import re
 from datetime import timedelta
 from decimal import Decimal, InvalidOperation
@@ -11,7 +12,7 @@ from django.core.exceptions import ValidationError
 from django.core.files.images import get_image_dimensions
 from django.db import transaction
 from django.db.models import Count, F, Sum
-from django.http import JsonResponse
+from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
@@ -48,6 +49,41 @@ def api_login_required(view):
         return view(request, *a, **kw)
 
     return wrapper
+
+
+@require_GET
+def private_media(request, media_path):
+    if not request.user.is_authenticated:
+        return jerr("Sesión vencida", 401)
+
+    if media_path.startswith("comprobantes/"):
+        deposit = Deposit.objects.filter(receipt=media_path).only("user_id", "receipt").first()
+        if not deposit or (not request.user.is_staff and deposit.user_id != request.user.id):
+            raise Http404
+    elif media_path.startswith("avatars/"):
+        owner = User.objects.filter(avatar=media_path).only("id").first()
+        if not owner or (not request.user.is_staff and owner.id != request.user.id):
+            raise Http404
+    else:
+        raise Http404
+
+    media_root = settings.MEDIA_ROOT.resolve()
+    try:
+        file_path = (media_root / media_path).resolve(strict=True)
+        file_path.relative_to(media_root)
+    except (OSError, ValueError):
+        raise Http404
+    if not file_path.is_file():
+        raise Http404
+
+    response = FileResponse(
+        file_path.open("rb"),
+        content_type=mimetypes.guess_type(file_path.name)[0] or "application/octet-stream",
+    )
+    response["Content-Disposition"] = "inline"
+    response["Cache-Control"] = "private, no-store"
+    response["X-Content-Type-Options"] = "nosniff"
+    return response
 
 
 def settle_matured_purchases(user):
