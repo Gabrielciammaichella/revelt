@@ -2,7 +2,7 @@ from decimal import Decimal
 
 
 OFFERS = (
-    {"code": "basico-diario-01", "category": "basic", "name": "Comercio básico diario", "image": "comercio-diario-01.jpg", "investment": Decimal("20000.00"), "gain": Decimal("144000.00"), "cycle_days": 80, "daily_gain": Decimal("1800.00")},
+    {"code": "basico-diario-01", "category": "basic", "name": "Ganancia diaria con pago diario", "image": "comercio-inicial-ciclo-diario.jpg", "investment": Decimal("20000.00"), "gain": Decimal("144000.00"), "cycle_days": 80, "daily_gain": Decimal("1800.00")},
     {"code": "comercio-01", "category": "basic", "name": "Comercio inicial", "image": "comercio-01.jpg", "investment": Decimal("14899.00"), "gain": Decimal("22700.00"), "cycle_days": 10, "daily_gain": None},
     {"code": "comercio-02", "category": "basic", "name": "Comercio secundario", "image": "comercio-02.jpg", "investment": Decimal("25000.00"), "gain": Decimal("40900.00"), "cycle_days": 8, "daily_gain": None},
     {"code": "comercio-03", "category": "basic", "name": "Comercio terciario", "image": "comercio-03.jpg", "investment": Decimal("42500.00"), "gain": Decimal("70700.00"), "cycle_days": 6, "daily_gain": None},
