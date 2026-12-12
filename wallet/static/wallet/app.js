@@ -210,7 +210,7 @@ function renderOffers() {
 
 function renderOfferSections(offers) {
   const groups = [
-    { key: 'basic', title: 'Básicos', intro: 'La ganancia fija y el ingreso inicial se acreditan juntos al finalizar el ciclo.' },
+    { key: 'basic', title: 'Básicos', intro: 'Cada comercio indica el plazo y cuándo se acreditan sus ganancias.' },
     { key: 'daily', title: 'Ganancias por ciclo diario', intro: 'La ganancia se acredita cada día. El último día también se devuelve el ingreso inicial.' },
     { key: 'hot', title: '🔥 Línea Hot', intro: 'Ganancia diaria durante el ciclo y devolución del ingreso al cierre.', badge: 'badge-hot.jpg', badgeAlt: 'Línea Hot' },
     { key: 'superhot', title: '🔥 Línea Súper Hot', intro: 'Ganancia diaria durante el ciclo y devolución del ingreso al cierre.', badge: 'badge-superhot.jpg', badgeAlt: 'Línea Súper Hot' },
