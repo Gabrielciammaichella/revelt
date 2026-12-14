@@ -201,7 +201,11 @@ def parse_amount(raw, label="monto"):
 
 @ensure_csrf_cookie
 def index(request):
-    return render(request, "wallet/app.html")
+    return render(request, "wallet/app.html", {
+        "deposit_bank_cbu": settings.DEPOSIT_BANK_CBU,
+        "deposit_bank_alias": settings.DEPOSIT_BANK_ALIAS,
+        "deposit_account_name": settings.DEPOSIT_ACCOUNT_NAME,
+    })
 
 
 @require_POST
@@ -603,23 +607,11 @@ def inform_deposit_payment(request, deposit_id):
     except Deposit.DoesNotExist:
         return jerr("No encontramos esa solicitud", 404)
     if dep.status == DepositStatus.PROCESSING:
-        return jerr("Ya recibimos el comprobante y estamos revisando tu pago")
+        return jerr("Ya recibimos tu aviso y estamos revisando el pago")
     if dep.status != DepositStatus.PENDING:
         return jerr("Esta solicitud ya fue resuelta")
-    file = request.FILES.get("receipt")
-    if not file:
-        return jerr("Adjuntá el comprobante de transferencia")
-    if file.size > settings.MAX_UPLOAD_SIZE:
-        return jerr("El comprobante supera los 6 MB")
-    if file.content_type not in settings.ALLOWED_IMAGE_TYPES:
-        return jerr("Formato no válido. Usá JPG, PNG o WebP")
-    if not get_image_dimensions(file):
-        return jerr("El archivo no es una imagen válida")
-    file.seek(0)
-
-    dep.receipt = file
     dep.status = DepositStatus.PROCESSING
-    dep.save(update_fields=["receipt", "status"])
+    dep.save(update_fields=["status"])
     return JsonResponse({"id": dep.id, "reference": dep.reference, "status": dep.status})
 
 

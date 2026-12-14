@@ -99,6 +99,10 @@ MEDIA_ROOT = BASE_DIR / "media"
 MAX_UPLOAD_SIZE = 6 * 1024 * 1024
 ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
 
+DEPOSIT_BANK_CBU = os.environ.get("DEPOSIT_BANK_CBU", "").strip()
+DEPOSIT_BANK_ALIAS = os.environ.get("DEPOSIT_BANK_ALIAS", "").strip()
+DEPOSIT_ACCOUNT_NAME = os.environ.get("DEPOSIT_ACCOUNT_NAME", "").strip()
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 14

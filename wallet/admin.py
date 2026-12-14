@@ -73,7 +73,7 @@ _thumb.short_description = "comprobante"
 
 @admin.register(Deposit)
 class DepositAdmin(admin.ModelAdmin):
-    list_display = ("reference", "user", "amount", "status", "created_at", _thumb)
+    list_display = ("reference", "user", "amount", "payment_status", "created_at", _thumb)
     list_filter = ("status", "created_at")
     search_fields = ("reference", "user__email", "user__full_name")
     readonly_fields = ("reference", "user", "amount", "receipt_preview", "created_at", "reviewed_at", "reviewed_by")
@@ -88,9 +88,10 @@ class DepositAdmin(admin.ModelAdmin):
             cleaned = super().clean()
             status = cleaned.get("status")
             reason = (cleaned.get("rejection_reason") or "").strip()
-            receipt = cleaned.get("receipt") or getattr(self.instance, "receipt", None)
-            if status == DepositStatus.APPROVED and not receipt:
-                self.add_error("status", "No se puede aprobar una recarga sin comprobante.")
+            if status == DepositStatus.APPROVED and (
+                not self.instance.pk or self.instance.status != DepositStatus.PROCESSING
+            ):
+                self.add_error("status", "Primero la persona debe informar que realizó el pago.")
             if status == DepositStatus.REJECTED and not reason:
                 self.add_error("rejection_reason", "Indicá el motivo que verá la persona.")
             if self.instance.pk and self.instance.status in (DepositStatus.APPROVED, DepositStatus.REJECTED) and status != self.instance.status:
@@ -98,6 +99,12 @@ class DepositAdmin(admin.ModelAdmin):
             return cleaned
 
     form = DepositForm
+
+    @admin.display(description="Estado", ordering="status")
+    def payment_status(self, obj):
+        if obj.status == DepositStatus.PROCESSING:
+            return "Pago informado · revisar cuenta bancaria"
+        return obj.get_status_display()
 
     @admin.display(description="Comprobante adjuntado")
     def receipt_preview(self, obj):

@@ -9,18 +9,19 @@
   <div class="module">
     <table>
       <caption>Recargas por acreditar</caption>
-      <thead><tr><th>Referencia</th><th>Usuario</th><th>Importe</th><th>Solicitada</th><th>Acción</th></tr></thead>
+      <thead><tr><th>Referencia</th><th>Usuario</th><th>Importe</th><th>Estado</th><th>Solicitada</th><th>Acción</th></tr></thead>
       <tbody>
         {% for deposit in admin_pending_deposits %}
           <tr>
             <td><a href="{% url 'admin:wallet_deposit_change' deposit.pk %}"><strong>{{ deposit.reference }}</strong></a></td>
             <td>{{ deposit.user.full_name }}<br><small>{{ deposit.user.email }}</small></td>
             <td>${{ deposit.amount }}</td>
+            <td><strong>Pago informado</strong><br><small>Revisar cuenta bancaria</small></td>
             <td>{{ deposit.created_at|date:"d/m/Y H:i" }}</td>
             <td><a href="{% url 'admin:wallet_deposit_change' deposit.pk %}">Revisar y resolver</a></td>
           </tr>
         {% empty %}
-          <tr><td colspan="5">No hay pagos informados esperando revisión.</td></tr>
+          <tr><td colspan="6">No hay pagos informados esperando revisión.</td></tr>
         {% endfor %}
       </tbody>
     </table>

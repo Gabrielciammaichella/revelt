@@ -3,9 +3,8 @@ from decimal import Decimal, ROUND_HALF_UP
 from django.utils import timezone
 
 FEE_RATE = Decimal("0.027")
-WINDOW_DAY = 0
-WINDOW_START = 8
-WINDOW_END = 21
+WINDOW_START = 10
+WINDOW_END = 20
 
 
 def q(value) -> Decimal:
@@ -14,7 +13,7 @@ def q(value) -> Decimal:
 
 def withdrawals_open(moment=None) -> bool:
     now = timezone.localtime(moment or timezone.now())
-    return now.weekday() == WINDOW_DAY and WINDOW_START <= now.hour < WINDOW_END
+    return now.weekday() < 5 and WINDOW_START <= now.hour < WINDOW_END
 
 
 def commission(amount: Decimal) -> Decimal:

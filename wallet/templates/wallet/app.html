@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080B1F">
 <title>Revelt · Sucursal</title>
-<link rel="stylesheet" href="{% static 'wallet/app.css' %}?v=20261211-login-title2">
+<link rel="stylesheet" href="{% static 'wallet/app.css' %}?v=20261214-depositflow1">
 </head>
 <body>
 {% csrf_token %}
@@ -163,7 +163,7 @@
     </div>
 
     <div id="d-create-panel">
-      <div class="note" style="margin-bottom:16px"><b>Elegí cuánto querés ingresar</b><br>Primero generamos una solicitud y una referencia única. Después vas a poder pagar por QR o pedir los datos de transferencia.</div>
+      <div class="note" style="margin-bottom:16px"><b>Elegí cuánto querés ingresar</b><br>Primero generamos una solicitud y una referencia única. Después podés pagar por QR o transferir a la cuenta indicada.</div>
       <div class="field"><label>Monto a recargar</label><input id="d-amount" type="number" inputmode="decimal" min="1" step="0.01" placeholder="0,00"></div>
       <button class="btn" onclick="createDepositTicket()">Recarga tu cuenta</button>
     </div>
@@ -171,11 +171,15 @@
     <div id="d-ticket-panel" style="display:none">
       <div class="item deposit-ticket-head"><div class="between"><div><div class="t">Solicitud de recarga</div><div class="s" id="d-ticket-ref"></div></div><span class="badge p">Pendiente</span></div><strong id="d-ticket-amount" class="deposit-ticket-amount"></strong></div>
       <div class="qr-box" id="qr-slot"><img src="{% static 'wallet/qr-deposito.png' %}" alt="Código QR para realizar una transferencia"></div>
-      <div class="note" style="margin-bottom:14px"><b>1. Transferí el importe exacto</b><br>Escaneá el QR desde tu app bancaria o billetera digital. Incluí la referencia en el concepto si tu app lo permite.</div>
+      <div class="note" style="margin-bottom:14px"><b>1. Pagá con QR</b><br>Escaneá el QR desde tu app bancaria o billetera digital. Transferí el importe exacto e incluí la referencia en el concepto si tu app lo permite.</div>
+      <div class="deposit-bank-card">
+        <b>2. Si preferís, efectuá el pago con CBU o alias</b>
+        <div class="deposit-bank-row"><span>CBU</span><strong id="d-bank-cbu" data-copy="{{ deposit_bank_cbu }}">{{ deposit_bank_cbu|default:"Sin configurar" }}</strong><button class="btn ghost" type="button" onclick="copyDepositValue('d-bank-cbu','CBU')" {% if not deposit_bank_cbu %}disabled{% endif %}>Copiar CBU</button></div>
+        <div class="deposit-bank-row"><span>Alias</span><strong id="d-bank-alias" data-copy="{{ deposit_bank_alias }}">{{ deposit_bank_alias|default:"Sin configurar" }}</strong><button class="btn ghost" type="button" onclick="copyDepositValue('d-bank-alias','Alias')" {% if not deposit_bank_alias %}disabled{% endif %}>Copiar alias</button></div>
+        <div class="deposit-bank-row holder"><span>Nombre de la cuenta</span><strong>{{ deposit_account_name|default:"Sin configurar" }}</strong></div>
+      </div>
       <div class="deposit-reference"><span>Referencia de pago</span><strong id="d-ticket-ref-copy"></strong><button class="btn ghost" onclick="copyDepositReference()">Copiar referencia</button></div>
-      <a class="btn wa" id="d-cbu-link" href="https://wa.me/12722271359" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin:14px 0">Consultar CBU/CVU</a>
-      <div class="field"><label>2. Adjuntá el comprobante de transferencia</label><input id="d-file" type="file" accept="image/*" onchange="pickFile(this)"></div>
-      <p class="dim center" id="d-filename" style="font-size:12px;margin:0 0 14px">Sin archivo seleccionado</p>
+      <a class="btn wa" id="d-cbu-link" href="https://wa.me/12722271359" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin:14px 0">Informar problema con tu pago</a>
       <button class="btn" onclick="sendDeposit()">Informar pago</button>
       <button class="btn ghost" onclick="resetDepositForm()" style="margin-top:10px">Crear otra solicitud</button>
     </div>
@@ -238,7 +242,7 @@
 
     <div class="note" style="margin-top:16px">
       <b>Comisión del 2,7%</b> sobre el monto a retirar, descontada del total.<br><br>
-      <b>Horario:</b> solo los <b>lunes de 8:00 a 21:00 hs</b>. Fuera de ese horario el pedido queda registrado y se procesa el lunes siguiente.
+      <b>Horario:</b> de <b>lunes a viernes, de 10:00 a 20:00 hs</b>. Fuera de ese horario el pedido queda registrado y se procesa en el próximo horario hábil.
     </div>
 
     <div class="sec-title"><h3>Mis retiros</h3></div>
@@ -348,7 +352,7 @@
       </div>
     </article>
   </div>
-<script src="{% static 'wallet/app.js' %}?v=20261211-adminiphone1" defer></script>
+<script src="{% static 'wallet/app.js' %}?v=20261214-depositflow1" defer></script>
 </body>
 </html>
 

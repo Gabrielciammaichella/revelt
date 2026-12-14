@@ -1,4 +1,4 @@
-let state = { user: null, file: null, hide: false, offers: [], rewards: [], selectedOffer: null, referralCode: new URLSearchParams(window.location.search).get('ref') || '', deposit: null, depositPollTimer: null };
+let state = { user: null, hide: false, offers: [], rewards: [], selectedOffer: null, referralCode: new URLSearchParams(window.location.search).get('ref') || '', deposit: null, depositPollTimer: null };
 
 const money = n => '$ ' + Number(n || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const $ = id => document.getElementById(id);
@@ -159,7 +159,7 @@ function toggleBal() {
   renderHome();
 }
 
-const LABEL = { pendiente: 'Pendiente de pago', procesando: 'En revisión', aprobado: 'Aprobado', rechazado: 'Rechazado' };
+const LABEL = { pendiente: 'Pendiente de pago', procesando: 'Pago informado', aprobado: 'Aprobado', rechazado: 'Rechazado' };
 const CLS = { pendiente: 'p', aprobado: 'a', rechazado: 'r' };
 
 function row(m) {
@@ -327,16 +327,12 @@ function showDepositTicket(deposit) {
   $('d-ticket-ref').textContent = `Referencia ${deposit.reference}`;
   $('d-ticket-ref-copy').textContent = deposit.reference;
   $('d-ticket-amount').textContent = money(deposit.amount);
-  const cbuText = `Hola, necesito los datos de CBU/CVU para la recarga ${deposit.reference} por ${money(deposit.amount)}.`;
-  $('d-cbu-link').href = `https://wa.me/12722271359?text=${encodeURIComponent(cbuText)}`;
-  $('d-file').value = '';
-  state.file = null;
-  $('d-filename').textContent = 'Sin archivo seleccionado';
+  const issueText = `Hola, quiero informar un problema con mi pago de la recarga ${deposit.reference} por ${money(deposit.amount)}.`;
+  $('d-cbu-link').href = `https://wa.me/12722271359?text=${encodeURIComponent(issueText)}`;
 }
 
 function resetDepositForm() {
   state.deposit = null;
-  state.file = null;
   $('d-amount').value = '';
   $('d-ticket-panel').style.display = 'none';
   $('d-create-panel').style.display = 'block';
@@ -362,6 +358,13 @@ async function copyDepositReference() {
   catch (e) { toast('No se pudo copiar la referencia', 'bad'); }
 }
 
+async function copyDepositValue(id, label) {
+  const value = $(id)?.dataset.copy || '';
+  if (!value) return toast(`${label} no configurado`, 'bad');
+  try { await navigator.clipboard.writeText(value); toast(`${label} copiado`, 'ok'); }
+  catch (e) { toast(`No se pudo copiar el ${label.toLowerCase()}`, 'bad'); }
+}
+
 function renderDepositStatus() {
   if (!state.deposit) return go('s-deposit');
   const d = state.deposit;
@@ -375,7 +378,7 @@ function renderDepositStatus() {
   $('d-status-amount').textContent = money(d.amount);
   $('d-rejection').style.display = rejected ? 'block' : 'none';
   $('d-rejection').innerHTML = rejected ? `<b>Motivo del rechazo</b><br>${escapeHtml(d.rejection_reason || 'Contactanos para más información.')}` : '';
-  const steps = ['Solicitud creada', 'Comprobante recibido', rejected ? 'Solicitud rechazada' : 'Verificación del pago', 'Saldo acreditado'];
+  const steps = ['Solicitud creada', 'Pago informado', rejected ? 'Solicitud rechazada' : 'Revisión de la cuenta bancaria', 'Saldo acreditado'];
   const doneCount = approved ? 4 : rejected ? 2 : 2;
   $('d-timeline').innerHTML = steps.map((step, i) => `<li class="${i < doneCount ? 'done' : ''} ${rejected && i === 2 ? 'failed' : ''} ${!approved && !rejected && i === 2 ? 'current' : ''}"><span class="timeline-dot">${i < doneCount ? '✓' : i === 2 && rejected ? '!' : i + 1}</span><span>${escapeHtml(step)}${i === 2 && !approved && !rejected ? '<small>Estamos verificando la transferencia</small>' : ''}</span></li>`).join('');
   if (d.status === 'procesando') state.depositPollTimer = setTimeout(pollDepositStatus, 7000);
@@ -407,8 +410,8 @@ function renderWithdraws() {
   const open = state.user.withdrawals_open;
   $('w-status').className = open ? 'note' : 'note warn';
   $('w-status').innerHTML = open
-    ? '<b>Retiros habilitados</b><br>Estás dentro del horario de lunes (8:00 a 21:00 hs).'
-    : '<b>Fuera de horario</b><br>Solo lunes de 8:00 a 21:00 hs. El pedido queda registrado.';
+    ? '<b>Retiros habilitados</b><br>Estás dentro del horario de lunes a viernes (10:00 a 20:00 hs).'
+    : '<b>Fuera de horario</b><br>Los retiros se habilitan de lunes a viernes, de 10:00 a 20:00 hs. El pedido queda registrado para el próximo horario hábil.';
 }
 
 function renderProfile() {
@@ -538,24 +541,12 @@ async function changePassword() {
   } catch (e) { toast(e.message, 'bad'); }
 }
 
-function pickFile(inp) {
-  state.file = inp.files[0] || null;
-  $('d-filename').textContent = state.file ? state.file.name : 'Sin archivo seleccionado';
-}
-
 async function sendDeposit() {
-  if (!state.file) return toast('Adjuntá el comprobante', 'bad');
   if (!state.deposit?.id) return toast('Primero creá una solicitud de recarga', 'bad');
-  const fd = new FormData();
-  fd.append('receipt', state.file);
   try {
-    const data = await api(`deposits/${state.deposit.id}/inform`, { method: 'POST', form: fd });
+    const data = await api(`deposits/${state.deposit.id}/inform`, { method: 'POST' });
     state.deposit.status = data.status;
-    state.deposit.receipt = 'uploaded';
-    state.file = null;
-    $('d-file').value = '';
-    $('d-filename').textContent = 'Sin archivo seleccionado';
-    toast('Comprobante recibido; estamos verificando tu pago.', 'ok');
+    toast('Pago informado. Estamos revisando la transferencia.', 'ok');
     renderDeposits();
     go('s-deposit-status');
   } catch (e) {
@@ -597,7 +588,7 @@ async function sendWithdraw() {
     $('w-dni').value = '';
     $('w-amount').value = '';
     calcFee();
-    toast(r.in_window ? 'Retiro solicitado' : 'Registrado. Se procesa el lunes', 'ok');
+    toast(r.in_window ? 'Retiro solicitado' : 'Registrado. Se procesa en el próximo horario hábil', 'ok');
     renderWithdraws();
     renderHome();
   } catch (e) {

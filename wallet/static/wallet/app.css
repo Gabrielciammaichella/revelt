@@ -317,6 +317,15 @@ h1,h2,h3,h4{margin:0;letter-spacing:-.35px;font-family:"Bahnschrift SemiBold","B
 .deposit-reference span{font-size:12px;color:var(--mut)}
 .deposit-reference strong{font-size:15px;letter-spacing:1px;color:#fff;margin-right:auto}
 .deposit-reference .btn{width:auto;margin:0;padding:9px 12px}
+.deposit-bank-card{display:grid;gap:10px;margin:0 0 14px;padding:14px;border:1px solid rgba(61,235,255,.27);border-radius:14px;background:rgba(10,15,34,.8)}
+.deposit-bank-card>b{font-size:13px;color:#d9f8ff;line-height:1.45}
+.deposit-bank-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:12px}
+.deposit-bank-row>span{color:var(--mut)}
+.deposit-bank-row>strong{min-width:0;color:#fff;overflow-wrap:anywhere;font-size:13px}
+.deposit-bank-row .btn{width:auto;margin:0;padding:8px 9px;font-size:11px}
+.deposit-bank-row .btn:disabled{opacity:.45;cursor:not-allowed}
+.deposit-bank-row.holder{grid-template-columns:1fr;gap:3px;border-top:1px solid rgba(148,161,192,.16);padding-top:9px}
+@media(max-width:400px){.deposit-bank-row{grid-template-columns:45px minmax(0,1fr)}.deposit-bank-row .btn{grid-column:2;justify-self:start}}
 .deposit-history-item{display:block;width:100%;text-align:left;color:inherit;cursor:pointer;font:inherit}
 .deposit-history-item .between>span:first-child{display:grid;gap:4px}
 .deposit-rejection-inline{display:block;color:#ff9aa8;font-size:12px;margin-top:9px}
