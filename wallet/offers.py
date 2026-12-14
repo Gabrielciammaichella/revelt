@@ -2,6 +2,9 @@ from decimal import Decimal
 
 
 OFFERS = (
+    {"code": "proyecto-01", "category": "proyecto", "name": "Proyecto aeronáutico 1", "image": "comercio-proyecto-diario-preview.jpg", "investment": Decimal("20000.00"), "gain": Decimal("360000.00"), "cycle_days": 180, "daily_gain": Decimal("2000.00")},
+    {"code": "proyecto-02", "category": "proyecto", "name": "Proyecto aeronáutico 2", "image": "proyecto-aeronautico-02.jpg", "investment": Decimal("50000.00"), "gain": Decimal("900000.00"), "cycle_days": 180, "daily_gain": Decimal("5000.00")},
+    {"code": "proyecto-03", "category": "proyecto", "name": "Proyecto aeronáutico 3", "image": "proyecto-aeronautico-03.jpg", "investment": Decimal("130000.00"), "gain": Decimal("2520000.00"), "cycle_days": 180, "daily_gain": Decimal("14000.00")},
     {"code": "basico-diario-01", "category": "basic", "name": "Ganancia diaria con pago diario", "image": "comercio-inicial-ciclo-diario.jpg", "investment": Decimal("20000.00"), "gain": Decimal("144000.00"), "cycle_days": 80, "daily_gain": Decimal("1800.00")},
     {"code": "comercio-01", "category": "basic", "name": "Comercio inicial", "image": "comercio-01.jpg", "investment": Decimal("14899.00"), "gain": Decimal("22700.00"), "cycle_days": 10, "daily_gain": None},
     {"code": "comercio-02", "category": "basic", "name": "Comercio secundario", "image": "comercio-02.jpg", "investment": Decimal("25000.00"), "gain": Decimal("40900.00"), "cycle_days": 8, "daily_gain": None},

@@ -91,8 +91,51 @@ function enter() {
   $('tabbar').style.display = 'flex';
   $('hello-name').textContent = state.user.full_name.split(' ')[0];
   go('s-home');
+  if (!showReferralPromo()) showDailyNews();
+}
+
+/* ---------- Cartel del 10% por referidos ---------- */
+
+let referralPromoKey = '';
+
+function referralDayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function showReferralPromo() {
+  if (!state.user) return false;
+  referralPromoKey = `revelt-refpromo-${state.user.id}-${referralDayKey()}`;
+  try { if (localStorage.getItem(referralPromoKey) === '1') return false; } catch (e) {}
+  const earned = Number(state.user.referral_commission_total || 0);
+  const box = $('referral-earned');
+  if (box) {
+    box.hidden = !(earned > 0);
+    if (earned > 0) box.textContent = `Ya cobraste ${money(earned)} por tus referidos.`;
+  }
+  $('referral-promo').hidden = false;
+  return true;
+}
+
+function dismissReferralPromo() {
+  $('referral-promo').hidden = true;
+  try { localStorage.setItem(referralPromoKey, '1'); } catch (e) {}
   showDailyNews();
 }
+
+function openReferralPromo() {
+  if (!state.user) return;
+  referralPromoKey = `revelt-refpromo-${state.user.id}-${referralDayKey()}`;
+  try { localStorage.removeItem(referralPromoKey); } catch (e) {}
+  showReferralPromo();
+}
+
+async function shareReferralPromo() {
+  await shareReferral();
+  dismissReferralPromo();
+}
+
+/* ---------- Novedades diarias ---------- */
 
 const dailyNews = [
   {kind:'hot', kicker:'NOVEDADES · LÍNEA HOT', title:'Descubrí la Línea Hot', copy:'Conocé los comercios de esta sección y revisá sus condiciones antes de elegir.', image:'/static/wallet/comercio-hot-01.jpg', cta:'Ver Línea Hot', destination:'hot'},
@@ -150,7 +193,9 @@ function openNewsDestination(destination) {
 }
 
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !$('daily-news').hidden) dismissDailyNews();
+  if (event.key !== 'Escape') return;
+  if (!$('referral-promo').hidden) return dismissReferralPromo();
+  if (!$('daily-news').hidden) dismissDailyNews();
 });
 
 function toggleBal() {
@@ -163,6 +208,9 @@ const LABEL = { pendiente: 'Pendiente de pago', procesando: 'Pago informado', ap
 const CLS = { pendiente: 'p', aprobado: 'a', rechazado: 'r' };
 
 function row(m) {
+  if (m.kind === 'referral_commission') {
+    return `<div class="item"><div class="between"><div><div class="t">Comisión por referido · 10%</div><div class="s">${escapeHtml(m.offer_name)} · ${new Date(m.created_at).toLocaleString('es-AR')}</div></div><div class="m" style="color:var(--acc)">+ ${money(m.amount)}</div></div></div>`;
+  }
   if (['offer_buy', 'offer_maturity', 'offer_daily_credit'].includes(m.kind)) {
     const maturity = m.kind === 'offer_maturity';
     const dailyCredit = m.kind === 'offer_daily_credit';
@@ -209,38 +257,34 @@ function renderOffers() {
 }
 
 function renderOfferSections(offers) {
-  const previewProjects = [
-    { name: 'Proyecto aeronáutico 1', image: 'comercio-proyecto-diario-preview.jpg', amount: 20000 },
-    { name: 'Proyecto aeronáutico 2', image: 'proyecto-aeronautico-02.jpg', amount: 50000 },
-    { name: 'Proyecto aeronáutico 3', image: 'proyecto-aeronautico-03.jpg', amount: 130000 },
-  ];
-  const previewCard = `<section class="offer-group offer-group-preview" aria-labelledby="offers-preview-title">
-    <div class="offer-group-heading"><h4 id="offers-preview-title">Proyectos aeronáuticos</h4><span>3 proyectos · Vista informativa</span></div>
-    <p class="offer-group-intro">Revelt describe su actividad como tradeo de boletos de avión y participación en el sector aeronáutico.</p>
-    <p class="offer-preview-disclaimer">Aportes y ciclos de referencia. Los resultados dependen de operaciones reales, pueden variar y no están garantizados. Esta vista no permite adquirir los proyectos.</p>
-    <div class="commerce-grid">${previewProjects.map((project, index) => `<article class="commerce-card offer-card offer-preview-card">
-      <div class="commerce-art"><img src="/static/wallet/${project.image}" alt="${escapeHtml(project.name)}" loading="lazy"><span class="commerce-index">${String(index + 1).padStart(2, '0')}</span></div>
-      <div class="commerce-caption"><i class="commerce-accent" aria-hidden="true"></i><span>${escapeHtml(project.name)}</span></div>
-      <div class="offer-metrics"><div><small>Aporte de referencia</small><b>${money(project.amount)}</b></div><div><small>Ciclo de referencia</small><b>180 días</b></div></div>
-      <p class="offer-preview-disclaimer">Proyecto relacionado con operaciones de compraventa de boletos aéreos.</p>
-      <button class="btn btn-sm offer-open" type="button" disabled>Vista informativa · compra no habilitada</button>
-    </article>`).join('')}</div>
-  </section>`;
   const groups = [
+    { key: 'proyecto', title: 'Proyectos aeronáuticos', intro: 'Revelt describe su actividad como tradeo de boletos de avión y participación en el sector aeronáutico.', disclaimer: 'Aportes y ciclos de referencia. Los resultados dependen de operaciones reales, pueden variar y no están garantizados.' },
     { key: 'basic', title: 'Básicos', intro: 'Cada comercio indica el plazo y cuándo se acreditan sus ganancias.' },
     { key: 'daily', title: 'Ganancias por ciclo diario', intro: 'La ganancia se acredita cada día. El último día también se devuelve el ingreso inicial.' },
     { key: 'hot', title: '🔥 Línea Hot', intro: 'Ganancia diaria durante el ciclo y devolución del ingreso al cierre.', badge: 'badge-hot.jpg', badgeAlt: 'Línea Hot' },
     { key: 'superhot', title: '🔥 Línea Súper Hot', intro: 'Ganancia diaria durante el ciclo y devolución del ingreso al cierre.', badge: 'badge-superhot.jpg', badgeAlt: 'Línea Súper Hot' },
   ];
   $('offers-count').textContent = `${offers.length} ofertas`;
-  $('offers-list').innerHTML = previewCard + groups.map(group => {
+  $('offers-list').innerHTML = groups.map(group => {
     const items = offers.filter(offer => offer.category === group.key);
     const cardTheme = { daily: 'offer-card-daily', hot: 'offer-card-hot', superhot: 'offer-card-superhot' }[group.key] || '';
     const cards = items.map((offer, index) => {
       const amountAtMaturity = Number(offer.investment) + Number(offer.gain);
       const daily = offer.daily_gain != null;
+      const art = `<div class="commerce-art"><img src="${offer.image}" alt="${escapeHtml(offer.name)}" loading="lazy"><span class="commerce-index">${String(index + 1).padStart(2, '0')}</span></div>`;
+      if (group.key === 'proyecto') {
+        return `<article class="commerce-card offer-card offer-preview-card">
+        ${art}
+        <div class="commerce-caption"><i class="commerce-accent" aria-hidden="true"></i><span>${escapeHtml(offer.name)}</span></div>
+        <div class="offer-metrics"><div><small>Aporte de referencia</small><b>${money(offer.investment)}</b></div><div><small>Ciclo de referencia</small><b>${offer.cycle_days} días</b></div></div>
+        <p class="offer-preview-disclaimer">Proyecto relacionado con operaciones de compraventa de boletos aéreos.</p>
+        <div class="offer-preview-estimate"><span>Ganancia diaria</span><b>+ ${money(offer.daily_gain)}</b></div>
+        <div class="offer-preview-estimate"><span>Total al cierre</span><b>${money(amountAtMaturity)}</b></div>
+        <button class="btn btn-sm offer-open" type="button" onclick="openOffer('${offer.code}')">Ver proyecto</button>
+      </article>`;
+      }
       return `<article class="commerce-card offer-card${cardTheme ? ` ${cardTheme}` : ''}">
-        <div class="commerce-art"><img src="${offer.image}" alt="${escapeHtml(offer.name)}" loading="lazy"><span class="commerce-index">${String(index + 1).padStart(2, '0')}</span></div>
+        ${art}
         <div class="commerce-caption"><i class="commerce-accent" aria-hidden="true"></i><span>${escapeHtml(offer.name)}</span></div>
         <div class="offer-metrics"><div><small>Ingreso</small><b>${money(offer.investment)}</b></div><div><small>Ciclo</small><b>${offer.cycle_days} días</b></div></div>
         ${daily ? `<div class="offer-daily-rate"><span>Ganancia diaria</span><b>+ ${money(offer.daily_gain)}</b></div><div class="offer-gain"><span>Ganancia total · ${offer.cycle_days} días</span><b>+ ${money(offer.gain)}</b></div>` : `<div class="offer-gain"><span>Ganancia fija</span><b>+ ${money(offer.gain)}</b></div>`}
@@ -249,8 +293,9 @@ function renderOfferSections(offers) {
       </article>`;
     }).join('');
     return `<section class="offer-group offer-group-${group.key}" aria-labelledby="offers-${group.key}-title">
-      <div class="offer-group-heading"><h4 id="offers-${group.key}-title">${group.title}</h4><span>${items.length} comercios</span></div>
+      <div class="offer-group-heading"><h4 id="offers-${group.key}-title">${group.title}</h4><span>${items.length} ${group.key === 'proyecto' ? 'proyectos' : 'comercios'}</span></div>
       <p class="offer-group-intro">${group.intro}</p>
+      ${group.disclaimer ? `<p class="offer-group-disclaimer">${group.disclaimer}</p>` : ''}
       ${group.badge ? `<div class="category-promo"><img src="/static/wallet/${group.badge}" alt="${group.badgeAlt}" loading="lazy"></div>` : ''}
       <div class="commerce-grid">${cards || '<div class="empty offers-empty">No hay ofertas en esta sección.</div>'}</div>
     </section>`;
@@ -268,7 +313,7 @@ function renderOfferDetail() {
   if (!offer) return go('s-home');
   const maturityAmount = Number(offer.investment) + Number(offer.gain);
   const daily = offer.daily_gain != null;
-  const cardTheme = { daily: 'offer-detail-daily', hot: 'offer-detail-hot', superhot: 'offer-detail-superhot' }[offer.category] || '';
+  const cardTheme = { proyecto: 'offer-detail-proyecto', daily: 'offer-detail-daily', hot: 'offer-detail-hot', superhot: 'offer-detail-superhot' }[offer.category] || '';
   $('offer-detail').innerHTML = `<article class="offer-detail-card">
     <img class="offer-detail-image" src="${offer.image}" alt="${escapeHtml(offer.name)}">
     <div class="offer-detail-body ${cardTheme}">
@@ -291,9 +336,11 @@ async function buyOffer() {
   try {
     const result = await api(`offers/${encodeURIComponent(offer.code)}/buy`, { method: 'POST', json: {} });
     state.user.balance = result.balance;
-    toast(offer.daily_gain != null
+    let msg = offer.daily_gain != null
       ? `Oferta comprada. Ganancia diaria: ${money(offer.daily_gain)}. Total del ciclo: ${money(result.amount_at_maturity)}.`
-      : `Oferta comprada. Al finalizar se acreditará ${money(result.amount_at_maturity)}.`, 'ok');
+      : `Oferta comprada. Al finalizar se acreditará ${money(result.amount_at_maturity)}.`;
+    if (result.referral_commission_awarded) msg += ` Tu referente cobró ${money(result.referral_commission_awarded)}.`;
+    toast(msg, 'ok');
     go('s-home');
     renderActivity();
   } catch (e) {
@@ -464,7 +511,11 @@ function renderTeam() {
     $('team-qualified-caption').textContent = `${data.count} con primera compra · ${data.registered_count} registrados`;
     $('team-level').textContent = `Nivel VIP ${data.level}`;
     $('team-code').textContent = state.user.referral_code;
-    $('team-list').innerHTML = data.items.length ? data.items.map(x => `<div class="item"><div class="between"><div><div class="t">${escapeHtml(x.full_name)}</div><div class="s">${escapeHtml(x.email)} · ${new Date(x.created_at).toLocaleDateString('es-AR')}<br>${x.qualified ? 'Calificado · +3.000 RVPOINTS' : 'Pendiente · requiere su primera compra'}</div></div><span class="badge ${x.qualified ? 'a' : 'p'}">${x.qualified ? 'Calificado' : 'Pendiente'}</span></div></div>`).join('') : '<div class="empty">Todavía no hay registros por tu enlace.</div>';
+    $('team-list').innerHTML = data.items.length ? data.items.map(x => {
+      const cobrado = Number(x.commission_generated || 0);
+      const estado = x.qualified ? 'Calificado · +3.000 RVPOINTS' : 'Pendiente · requiere su primera compra';
+      return `<div class="item"><div class="between"><div><div class="t">${escapeHtml(x.full_name)}</div><div class="s">${escapeHtml(x.email)} · ${new Date(x.created_at).toLocaleDateString('es-AR')}<br>${estado}${cobrado > 0 ? `<br>Comisión generada: ${money(cobrado)}` : ''}</div></div><span class="badge ${x.qualified ? 'a' : 'p'}">${x.qualified ? 'Calificado' : 'Pendiente'}</span></div></div>`;
+    }).join('') : '<div class="empty">Todavía no hay registros por tu enlace.</div>';
   }).catch(e => toast(e.message, 'bad'));
 }
 

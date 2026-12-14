@@ -4,12 +4,16 @@
 
 import datetime
 import os
+import re
 import shutil
 import sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 VERSION = "20261214-proyectos-ref10pct1"
 BACKUP_DIR = os.path.join(ROOT, "_backup_aplicar", datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))
+
+# Referencias de estáticos que llevan cache-busting
+STATIC_ASSETS = ("wallet/app.css", "wallet/app.js")
 
 
 def die(msg):
@@ -35,6 +39,18 @@ def backup(rel):
     dst = os.path.join(BACKUP_DIR, rel)
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     shutil.copy2(src, dst)
+
+
+def bump_asset_versions(html_text):
+    """Deja siempre ?v=VERSION en app.css y app.js, sin importar la versión previa."""
+    for asset in STATIC_ASSETS:
+        pattern = re.compile(r"(\{%\s*static\s+'" + re.escape(asset) + r"'\s*%\})(?!\?v=)")
+        html_text, added = pattern.subn(lambda m: m.group(1) + "?v=" + VERSION, html_text)
+        if not added:
+            print("  AVISO  no encontré la referencia a %s en la plantilla" % asset)
+    html_text, bumped = re.subn(r"\?v=[0-9A-Za-z._-]+", "?v=" + VERSION, html_text)
+    print("  OK  versionado de estáticos normalizado (%d referencias)" % bumped)
+    return html_text
 
 
 if not os.path.isfile(os.path.join(ROOT, "manage.py")) or not os.path.isdir(os.path.join(ROOT, "wallet")):
@@ -2202,6 +2218,32 @@ BAR = '''    <button class="referral-bar" type="button" onclick="openReferralPro
     </button>
 '''
 
+# ---------------------------------------------------------------------------
+# Validación previa: se chequean los anclajes ANTES de escribir ningún archivo,
+# así el script nunca deja el árbol a medio aplicar.
+# ---------------------------------------------------------------------------
+css_path = os.path.join(ROOT, "wallet", "static", "wallet", "app.css")
+html_path = os.path.join(ROOT, "wallet", "templates", "wallet", "app.html")
+
+if not os.path.isfile(css_path):
+    die("No encontré wallet/static/wallet/app.css. Restaurá el archivo y volvé a intentar.")
+if not os.path.isfile(html_path):
+    die("No encontré wallet/templates/wallet/app.html. Restaurá el archivo y volvé a intentar.")
+
+html_text = read(html_path)
+
+needs_overlay = 'id="referral-promo"' not in html_text
+needs_bar = 'class="referral-bar"' not in html_text
+rvpoints_anchor = re.compile(r'^[ \t]*<section class="rvpoints-home"', re.MULTILINE)
+
+if needs_overlay and '<div id="toast"></div>' not in html_text:
+    die('No encontré <div id="toast"></div> en app.html. Restaurá el archivo y volvé a intentar.')
+if needs_bar and not rvpoints_anchor.search(html_text):
+    die('No encontré la sección de RVPOINTS en app.html. Restaurá el archivo y volvé a intentar.')
+
+# ---------------------------------------------------------------------------
+# Escritura
+# ---------------------------------------------------------------------------
 print("\n--- Archivos ---")
 for rel, content in FILES.items():
     target = os.path.join(ROOT, rel)
@@ -2210,34 +2252,34 @@ for rel, content in FILES.items():
     print("  OK  " + rel)
 
 print("\n--- CSS (se agrega al final) ---")
-css_path = os.path.join(ROOT, "wallet", "static", "wallet", "app.css")
 backup("wallet/static/wallet/app.css")
 css_text = read(css_path)
 if ".referral-overlay[hidden]" in css_text:
-    print("  app.css ya tenía el bloque, se omite")
+    print("  =   app.css ya tenía el bloque, se omite")
 else:
     write(css_path, css_text.rstrip("\n") + "\n" + CSS_APPEND)
     print("  OK  wallet/static/wallet/app.css")
 
 print("\n--- Plantilla ---")
-html_path = os.path.join(ROOT, "wallet", "templates", "wallet", "app.html")
 backup("wallet/templates/wallet/app.html")
-html_text = read(html_path)
-if 'id="referral-promo"' in html_text:
-    print("  app.html ya estaba parcheado, se omite")
-else:
-    html_text = html_text.replace("?v=20261214-projectpreview1", VERSION)
-    html_text = html_text.replace("?v=20261214-depositflow1", VERSION)
+html_text = bump_asset_versions(html_text)
+
+if needs_overlay:
     anchor = '<div id="toast"></div>'
-    if anchor not in html_text:
-        die('No encontré <div id="toast"></div> en app.html. Restaurá el archivo y volvé a intentar.')
     html_text = html_text.replace(anchor, anchor + "\n" + OVERLAY, 1)
-    anchor2 = '    <section class="rvpoints-home"'
-    if anchor2 not in html_text:
-        die('No encontré la sección de RVPOINTS en app.html. Restaurá el archivo y volvé a intentar.')
-    html_text = html_text.replace(anchor2, BAR + anchor2, 1)
-    write(html_path, html_text)
-    print("  OK  wallet/templates/wallet/app.html")
+    print("  OK  overlay del cartel insertado")
+else:
+    print("  =   overlay del cartel ya presente, se omite")
+
+if needs_bar:
+    match = rvpoints_anchor.search(html_text)
+    html_text = html_text[:match.start()] + BAR + html_text[match.start():]
+    print("  OK  barra del inicio insertada")
+else:
+    print("  =   barra del inicio ya presente, se omite")
+
+write(html_path, html_text)
+print("  OK  wallet/templates/wallet/app.html")
 
 print("""
 Listo. Todo aplicado.

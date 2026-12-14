@@ -528,3 +528,51 @@ h1,h2,h3,h4{margin:0;letter-spacing:-.35px;font-family:"Bahnschrift SemiBold","B
 .rv-featured-phone-title{color:#E7D9FF!important;font-size:12px!important;line-height:1.3;text-shadow:0 0 8px rgba(162,115,255,.55);animation:rv-phone-title-glow 1.2s ease-in-out infinite,rv-phone-title-move 1.5s ease-in-out infinite}
 @media(max-width:390px){.rv-product-card{grid-template-columns:78px minmax(0,1fr);gap:9px}.rv-product-art{width:78px;height:84px}.rvpoints-prize-tease{padding:4px 5px}.rvpoints-prize-tease>img{width:28px;height:28px}.rvpoints-prize-tease b,.rvpoints-prize-tease small{font-size:7px}}
 
+
+/* ===== Referidos: cartel del 10% y barra del inicio ===== */
+.referral-overlay[hidden]{display:none!important}
+.referral-overlay{position:fixed;inset:0;z-index:1001;display:grid;place-items:center;padding:20px;background:rgba(3,6,20,.78);backdrop-filter:blur(9px);animation:news-overlay-in .25s ease both}
+.referral-modal{position:relative;width:min(100%,392px);overflow:hidden;border:1px solid rgba(39,245,181,.5);border-radius:24px;background:linear-gradient(150deg,#0d1a33,#0e2438 55%,#0a2f2b);box-shadow:0 22px 70px rgba(0,0,0,.58),0 0 34px rgba(39,245,181,.18);animation:news-modal-in .42s cubic-bezier(.18,.8,.25,1) both}
+.referral-modal::before{content:"";position:absolute;inset:-45% -35%;z-index:0;pointer-events:none;background:linear-gradient(110deg,transparent 38%,rgba(39,245,181,.16) 49%,rgba(61,235,255,.12) 54%,transparent 66%);transform:translateX(-45%);animation:rvpoints-sweep 5.4s ease-in-out infinite}
+.referral-modal>*{position:relative;z-index:1}
+.referral-close{position:absolute;top:10px;right:10px;z-index:4;width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.55);border-radius:50%;background:rgba(5,10,28,.72);color:#fff;font-size:25px;line-height:1;cursor:pointer}
+.referral-top{padding:26px 20px 4px;text-align:center}
+.referral-pct{display:block;font-size:64px;line-height:1;font-weight:900;letter-spacing:-3px;color:#A9FFE2;text-shadow:0 0 22px rgba(39,245,181,.6),0 0 44px rgba(61,235,255,.32);animation:referral-pct-pulse 2.6s ease-in-out infinite}
+.referral-pct small{font-size:26px;letter-spacing:-1px}
+.referral-kicker{display:block;margin-top:6px;color:#7FF3D2;font-size:10px;font-weight:850;letter-spacing:1.6px}
+.referral-body{padding:14px 20px 20px;text-align:center}
+.referral-body h2{margin:0 0 8px;color:#fff;font-size:20px;line-height:1.2}
+.referral-body p{margin:0 0 15px;color:#C3CDDF;font-size:12.5px;line-height:1.55}
+.referral-body p b{color:#fff}
+.referral-steps{display:grid;gap:7px;margin:0 0 16px;padding:12px;border:1px solid rgba(61,235,255,.24);border-radius:14px;background:rgba(6,14,32,.55);text-align:left}
+.referral-steps span{display:flex;gap:8px;color:#C7D2E6;font-size:11px;line-height:1.45}
+.referral-steps i{flex:none;width:17px;height:17px;display:grid;place-items:center;border-radius:50%;background:rgba(39,245,181,.18);color:#9CFFDF;font-size:9px;font-style:normal;font-weight:900}
+.referral-earned{margin:0 0 14px;padding:9px;border:1px dashed rgba(39,245,181,.4);border-radius:12px;color:#9CFFDF;font-size:11px;font-weight:700}
+.referral-earned[hidden]{display:none}
+.referral-cta{width:100%;padding:14px;border:1px solid rgba(39,245,181,.55);background:linear-gradient(100deg,#27F5B5,#3DEBFF);color:#062018;font-weight:900;font-size:14px;box-shadow:0 12px 26px -14px rgba(39,245,181,.9)}
+.referral-later{display:block;width:100%;margin-top:9px;padding:9px;border:0;background:none;color:var(--dim);font:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
+
+.referral-bar{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 14px;padding:12px 13px;border:1px solid rgba(39,245,181,.42);border-radius:16px;background:linear-gradient(115deg,rgba(16,40,44,.94),rgba(14,26,52,.94));color:#D8FFF2;font:inherit;text-align:left;cursor:pointer;box-shadow:0 0 16px rgba(39,245,181,.1);animation:referral-bar-pulse 4s ease-in-out infinite}
+.referral-bar-badge{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:rgba(39,245,181,.16);border:1px solid rgba(39,245,181,.5);color:#A9FFE2;font-size:15px;font-weight:900;text-shadow:0 0 12px rgba(39,245,181,.8)}
+.referral-bar-txt{min-width:0;display:flex;flex-direction:column;gap:2px}
+.referral-bar-txt b{font-size:12.5px;color:#fff;line-height:1.25}
+.referral-bar-txt small{font-size:10px;color:#8FEFD2;line-height:1.3}
+.referral-bar-arrow{margin-left:auto;flex:none;color:#8FEFD2;font-size:16px}
+@keyframes referral-pct-pulse{0%,100%{filter:brightness(1);transform:scale(1)}50%{filter:brightness(1.35);transform:scale(1.045)}}
+@keyframes referral-bar-pulse{0%,100%{box-shadow:0 0 10px rgba(39,245,181,.08)}50%{box-shadow:0 0 20px rgba(39,245,181,.2)}}
+
+/* ===== Sección Proyectos aeronáuticos ===== */
+.offer-group-proyecto{border-bottom-color:rgba(61,235,255,.3)}
+.offer-group-proyecto::after{background:linear-gradient(90deg,transparent,rgba(61,235,255,.62),rgba(118,87,255,.4),transparent);filter:drop-shadow(0 0 6px rgba(61,235,255,.5))}
+.offer-group-proyecto .offer-group-heading h4{color:#D6F6FF;text-shadow:0 0 12px rgba(61,235,255,.3)}
+.offer-group-proyecto .offer-group-heading>span{color:#8FE6FF}
+.offer-group-disclaimer{margin:0 2px 12px;color:var(--dim);font-size:10px;line-height:1.45}
+.offer-preview-card{background:linear-gradient(155deg,rgba(22,32,64,.94),rgba(8,18,36,.96))}
+.offer-preview-card .offer-preview-estimate+.offer-preview-estimate{margin-top:7px}
+.offer-preview-card .offer-open{margin-top:11px}
+.offer-preview-card .offer-preview-estimate b{color:#BEF3FF}
+.offer-detail-proyecto .offer-maturity-total{border-color:rgba(61,235,255,.5);background:linear-gradient(135deg,rgba(61,235,255,.14),rgba(118,87,255,.1))}
+.offer-detail-proyecto .offer-maturity-total b{color:#BEF3FF}
+.offer-detail-proyecto .offer-detail-line.gain b{color:#8FE6FF}
+
+@media(prefers-reduced-motion:reduce){.referral-modal,.referral-modal::before,.referral-pct,.referral-bar{animation:none!important}}

@@ -18,10 +18,21 @@ from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 
-from .models import Deposit, DepositStatus, OfferPurchase, OfferSettlement, PointRedemption, ReferralPointCredit, Status, User, Withdrawal
+from .models import (
+    Deposit,
+    DepositStatus,
+    OfferPurchase,
+    OfferSettlement,
+    PointRedemption,
+    ReferralCommission,
+    ReferralPointCredit,
+    Status,
+    User,
+    Withdrawal,
+)
 from .offers import OFFERS, OFFERS_BY_CODE
 from .rewards import REWARDS, REWARDS_BY_CODE
-from .rules import commission, withdrawals_open
+from .rules import REFERRAL_RATE, commission, referral_commission, withdrawals_open
 
 CBU_RE = re.compile(r"^\d{22}$")
 ALIAS_RE = re.compile(r"^[A-Za-z0-9.\-]{6,20}$")
@@ -155,6 +166,7 @@ def me_json(user, request):
     today_fees = Withdrawal.objects.filter(user=user, created_at__date=today).aggregate(total=Sum("fee"))["total"]
     total_fees = Withdrawal.objects.filter(user=user).aggregate(total=Sum("fee"))["total"]
     total_income = Deposit.objects.filter(user=user, status=DepositStatus.APPROVED).aggregate(total=Sum("amount"))["total"]
+    referral_commission_total = ReferralCommission.objects.filter(referrer=user).aggregate(total=Sum("amount"))["total"]
     registered_referral_count = User.objects.filter(referred_by=user).count()
     referral_count = ReferralPointCredit.objects.filter(referrer=user).count()
     if not user.referral_code:
@@ -176,6 +188,8 @@ def me_json(user, request):
         "referral_count": referral_count,
         "registered_referral_count": registered_referral_count,
         "referral_level": referral_count + 1,
+        "referral_rate": str(REFERRAL_RATE),
+        "referral_commission_total": str(referral_commission_total or Decimal("0.00")),
         "commission_paid_today": str(today_fees or Decimal("0.00")),
         "commission_paid_total": str(total_fees or Decimal("0.00")),
         "approved_income_total": str(total_income or Decimal("0.00")),
@@ -338,6 +352,11 @@ def referrals(request):
             referrer=request.user, referred_user_id__in=[row.pk for row in rows]
         )
     }
+    commission_totals = dict(
+        ReferralCommission.objects.filter(referrer=request.user)
+        .values_list("referred_user_id")
+        .annotate(total=Sum("amount"))
+    )
     items = []
     for user in rows:
         local, sep, domain = user.email.partition("@")
@@ -349,12 +368,21 @@ def referrals(request):
             "qualified": user.pk in credits,
             "points_awarded": credits[user.pk].points if user.pk in credits else 0,
             "qualified_at": credits[user.pk].created_at.isoformat() if user.pk in credits else None,
+            "commission_generated": str(commission_totals.get(user.pk, Decimal("0.00"))),
             "referral_count": user.qualified_count,
             "referral_level": user.qualified_count + 1,
         })
     total = ReferralPointCredit.objects.filter(referrer=request.user).count()
     registered = User.objects.filter(referred_by=request.user).count()
-    return JsonResponse({"count": total, "registered_count": registered, "level": total + 1, "items": items})
+    commission_total = ReferralCommission.objects.filter(referrer=request.user).aggregate(total=Sum("amount"))["total"]
+    return JsonResponse({
+        "count": total,
+        "registered_count": registered,
+        "level": total + 1,
+        "referral_rate": str(REFERRAL_RATE),
+        "commission_total": str(commission_total or Decimal("0.00")),
+        "items": items,
+    })
 
 
 def award_referral_points(user, purchase):
@@ -371,6 +399,27 @@ def award_referral_points(user, purchase):
     if created:
         User.objects.filter(pk=user.referred_by_id).update(rvpoints=F("rvpoints") + RVPOINTS_PER_QUALIFIED_REFERRAL)
     return created
+
+
+def award_referral_commission(user, purchase):
+    """Acredita el 10% de la inversión al referente. Una sola vez por compra."""
+    if not user.referred_by_id:
+        return None
+    amount = referral_commission(purchase.investment)
+    if amount <= 0:
+        return None
+    record, created = ReferralCommission.objects.get_or_create(
+        purchase=purchase,
+        defaults={
+            "referrer_id": user.referred_by_id,
+            "referred_user_id": user.pk,
+            "amount": amount,
+            "rate": REFERRAL_RATE,
+        },
+    )
+    if created:
+        User.objects.filter(pk=user.referred_by_id).update(balance=F("balance") + amount)
+    return record
 
 
 @require_GET
@@ -490,6 +539,18 @@ def movements(request):
         }
         for settlement in OfferSettlement.objects.filter(purchase__user=request.user).select_related("purchase")
     ]
+    rows += [
+        {
+            "id": commission_row.id,
+            "kind": "referral_commission",
+            "offer_name": commission_row.purchase.offer_name,
+            "referred_name": commission_row.referred_user.full_name,
+            "amount": str(commission_row.amount),
+            "status": "aprobado",
+            "created_at": commission_row.created_at.isoformat(),
+        }
+        for commission_row in ReferralCommission.objects.filter(referrer=request.user).select_related("purchase", "referred_user")
+    ]
     rows.sort(key=lambda r: r["created_at"], reverse=True)
     return JsonResponse({"items": rows})
 
@@ -557,6 +618,7 @@ def buy_offer(request, offer_code):
             matures_at=now + timedelta(days=offer["cycle_days"]),
         )
         referral_points_awarded = award_referral_points(user, purchase)
+        referral_commission_record = award_referral_commission(user, purchase)
     return JsonResponse(
         {
             "id": purchase.id,
@@ -564,6 +626,7 @@ def buy_offer(request, offer_code):
             "matures_at": purchase.matures_at.isoformat(),
             "amount_at_maturity": str(purchase.amount_at_maturity),
             "referral_points_awarded": referral_points_awarded,
+            "referral_commission_awarded": str(referral_commission_record.amount) if referral_commission_record else None,
         },
         status=201,
     )

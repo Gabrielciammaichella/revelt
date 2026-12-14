@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080B1F">
 <title>Revelt · Sucursal</title>
-<link rel="stylesheet" href="{% static 'wallet/app.css' %}?v=20261214-projectpreview1">
+<link rel="stylesheet" href="{% static 'wallet/app.css' %}?v=20261214-proyectos-ref10pct1">
 </head>
 <body>
 {% csrf_token %}
@@ -108,6 +108,11 @@
       <div class="link" onclick="go('s-activity')">Ver movimientos →</div>
     </div>
 
+    <button class="referral-bar" type="button" onclick="openReferralPromo()">
+      <span class="referral-bar-badge" aria-hidden="true">10%</span>
+      <span class="referral-bar-txt"><b>Ganá el 10% de lo que invierten tus referidos</b><small>Compartí tu enlace y cobrá al instante</small></span>
+      <span class="referral-bar-arrow" aria-hidden="true">→</span>
+    </button>
     <section class="rvpoints-home" aria-label="Saldo RVPOINTS">
       <div class="rvpoints-home-top"><div><span class="rvpoints-eyebrow">PUNTOS POR REFERIDOS</span><strong id="rvpoints-home-balance">0 RVPOINTS</strong></div><div class="rvpoints-prize-tease"><img src="{% static 'wallet/rewards/iphone-17-pro-max.webp' %}" alt="" loading="lazy"><span><b class="rv-home-cash-highlight">$800.000 · EFECTIVO</b><small>500.000 RVPOINTS</small><b class="rv-home-phone-highlight">iPhone 17 Pro Max</b><small>950.000 RVPOINTS</small></span></div></div>
       <p>Invitá a tus amigos: ganás puntos cuando hacen su primera compra y podés canjearlos por premios.</p>
@@ -339,6 +344,27 @@
 </div>
 
 <div id="toast"></div>
+  <div class="referral-overlay" id="referral-promo" hidden role="dialog" aria-modal="true" aria-labelledby="referral-promo-title">
+    <article class="referral-modal">
+      <button class="referral-close" type="button" onclick="dismissReferralPromo()" aria-label="Cerrar">×</button>
+      <div class="referral-top">
+        <span class="referral-pct">10<small>%</small></span>
+        <span class="referral-kicker">POR CADA PERSONA QUE INVITÁS</span>
+      </div>
+      <div class="referral-body">
+        <h2 id="referral-promo-title">Ganá el 10% de cada inversión de tus referidos</h2>
+        <p>Cada vez que alguien que invitaste con tu enlace invierte en un comercio, <b>te acreditamos el 10% de ese monto en tu saldo real</b>, al instante.</p>
+        <div class="referral-steps">
+          <span><i>1</i>Compartí tu enlace de invitación.</span>
+          <span><i>2</i>Tu amigo se registra con ese enlace.</span>
+          <span><i>3</i>Cuando invierte, el 10% cae en tu saldo.</span>
+        </div>
+        <div class="referral-earned" id="referral-earned" hidden></div>
+        <button class="btn referral-cta" type="button" onclick="shareReferralPromo()">Compartir mi enlace</button>
+        <button class="referral-later" type="button" onclick="dismissReferralPromo()">Después</button>
+      </div>
+    </article>
+  </div>
   <div class="news-overlay" id="daily-news" hidden role="dialog" aria-modal="true" aria-labelledby="daily-news-title">
     <article class="news-modal" id="daily-news-card">
       <button class="news-close" type="button" onclick="dismissDailyNews()" aria-label="Cerrar novedad">×</button>
@@ -352,7 +378,7 @@
       </div>
     </article>
   </div>
-<script src="{% static 'wallet/app.js' %}?v=20261214-projectpreview1" defer></script>
+<script src="{% static 'wallet/app.js' %}?v=20261214-proyectos-ref10pct1" defer></script>
 </body>
 </html>
 

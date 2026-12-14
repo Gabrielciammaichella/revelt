@@ -204,6 +204,25 @@ class ReferralPointCredit(models.Model):
         return f"{self.points} RVPOINTS · {self.referred_user.email}"
 
 
+class ReferralCommission(models.Model):
+    """10% de la inversión de un referido, acreditado en el saldo real del referente."""
+
+    referrer = models.ForeignKey(User, on_delete=models.PROTECT, related_name="referral_commissions")
+    referred_user = models.ForeignKey(User, on_delete=models.PROTECT, related_name="referral_commissions_generated")
+    purchase = models.OneToOneField(OfferPurchase, on_delete=models.CASCADE, related_name="referral_commission")
+    amount = models.DecimalField("comisión acreditada", max_digits=14, decimal_places=2)
+    rate = models.DecimalField("tasa aplicada", max_digits=5, decimal_places=4, default=Decimal("0.1000"))
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "comisión por referido"
+        verbose_name_plural = "comisiones por referido"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.amount} · {self.referrer.email} ← {self.referred_user.email}"
+
+
 class PointRedemption(models.Model):
     class Reward(models.TextChoices):
         CASH = "efectivo", "Efectivo"

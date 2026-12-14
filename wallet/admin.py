@@ -8,7 +8,18 @@ from django import forms
 from django.utils import timezone
 from django.utils.html import format_html
 
-from .models import Deposit, DepositStatus, OfferPurchase, OfferSettlement, PointRedemption, ReferralPointCredit, Status, User, Withdrawal
+from .models import (
+    Deposit,
+    DepositStatus,
+    OfferPurchase,
+    OfferSettlement,
+    PointRedemption,
+    ReferralCommission,
+    ReferralPointCredit,
+    Status,
+    User,
+    Withdrawal,
+)
 
 
 class AddUserForm(BaseUserCreationForm):
@@ -182,6 +193,14 @@ class ReferralPointCreditAdmin(admin.ModelAdmin):
     list_filter = ("created_at",)
     search_fields = ("referrer__email", "referred_user__email", "referred_user__full_name")
     readonly_fields = ("referrer", "referred_user", "qualifying_purchase", "points", "created_at")
+
+
+@admin.register(ReferralCommission)
+class ReferralCommissionAdmin(admin.ModelAdmin):
+    list_display = ("id", "referrer", "referred_user", "purchase", "amount", "rate", "created_at")
+    list_filter = ("created_at",)
+    search_fields = ("referrer__email", "referred_user__email", "referred_user__full_name")
+    readonly_fields = ("referrer", "referred_user", "purchase", "amount", "rate", "created_at")
 
 
 @admin.register(PointRedemption)
