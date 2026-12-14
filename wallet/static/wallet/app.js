@@ -258,7 +258,7 @@ function renderOffers() {
 
 function renderOfferSections(offers) {
   const groups = [
-    { key: 'proyecto', title: 'Proyectos aeronáuticos', intro: 'Revelt describe su actividad como tradeo de boletos de avión y participación en el sector aeronáutico.', disclaimer: 'Aportes y ciclos de referencia. Los resultados dependen de operaciones reales, pueden variar y no están garantizados.' },
+    { key: 'proyecto', title: 'Proyectos aeronáuticos', intro: 'Revelt describe su actividad como tradeo de boletos de avión y participación en el sector aeronáutico.' },
     { key: 'basic', title: 'Básicos', intro: 'Cada comercio indica el plazo y cuándo se acreditan sus ganancias.' },
     { key: 'daily', title: 'Ganancias por ciclo diario', intro: 'La ganancia se acredita cada día. El último día también se devuelve el ingreso inicial.' },
     { key: 'hot', title: '🔥 Línea Hot', intro: 'Ganancia diaria durante el ciclo y devolución del ingreso al cierre.', badge: 'badge-hot.jpg', badgeAlt: 'Línea Hot' },
@@ -295,7 +295,7 @@ function renderOfferSections(offers) {
     return `<section class="offer-group offer-group-${group.key}" aria-labelledby="offers-${group.key}-title">
       <div class="offer-group-heading"><h4 id="offers-${group.key}-title">${group.title}</h4><span>${items.length} ${group.key === 'proyecto' ? 'proyectos' : 'comercios'}</span></div>
       <p class="offer-group-intro">${group.intro}</p>
-      ${group.disclaimer ? `<p class="offer-group-disclaimer">${group.disclaimer}</p>` : ''}
+     
       ${group.badge ? `<div class="category-promo"><img src="/static/wallet/${group.badge}" alt="${group.badgeAlt}" loading="lazy"></div>` : ''}
       <div class="commerce-grid">${cards || '<div class="empty offers-empty">No hay ofertas en esta sección.</div>'}</div>
     </section>`;

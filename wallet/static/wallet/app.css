@@ -566,7 +566,6 @@ h1,h2,h3,h4{margin:0;letter-spacing:-.35px;font-family:"Bahnschrift SemiBold","B
 .offer-group-proyecto::after{background:linear-gradient(90deg,transparent,rgba(61,235,255,.62),rgba(118,87,255,.4),transparent);filter:drop-shadow(0 0 6px rgba(61,235,255,.5))}
 .offer-group-proyecto .offer-group-heading h4{color:#D6F6FF;text-shadow:0 0 12px rgba(61,235,255,.3)}
 .offer-group-proyecto .offer-group-heading>span{color:#8FE6FF}
-.offer-group-disclaimer{margin:0 2px 12px;color:var(--dim);font-size:10px;line-height:1.45}
 .offer-preview-card{background:linear-gradient(155deg,rgba(22,32,64,.94),rgba(8,18,36,.96))}
 .offer-preview-card .offer-preview-estimate+.offer-preview-estimate{margin-top:7px}
 .offer-preview-card .offer-open{margin-top:11px}
