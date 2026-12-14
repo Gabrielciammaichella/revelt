@@ -5,3 +5,5 @@ media/
 staticfiles/
 __pycache__/
 *.pyc
+
+_backup_aplicar/
