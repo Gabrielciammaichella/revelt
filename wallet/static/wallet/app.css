@@ -206,6 +206,11 @@ h1,h2,h3,h4{margin:0;letter-spacing:-.35px;font-family:"Bahnschrift SemiBold","B
 .offer-card-superhot .offer-total-glow b,.offer-detail-superhot .offer-maturity-total b{color:#FFF1B7;text-shadow:0 0 10px rgba(255,160,45,.94),0 0 20px rgba(255,65,48,.52)}
 .offer-card-superhot .offer-total-glow::after{background:linear-gradient(90deg,transparent,rgba(255,255,226,.9),rgba(255,153,49,.48),transparent)}
 .offer-open{display:block;width:calc(100% - 18px);margin:0 9px}
+.offer-preview-card{border-color:rgba(61,235,255,.32)}
+.offer-preview-estimate{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 9px 0;padding:12px;border:1px solid rgba(61,235,255,.25);border-radius:13px;background:linear-gradient(110deg,rgba(61,235,255,.1),rgba(118,87,255,.1));font-size:11px;color:var(--mut)}
+.offer-preview-estimate b{color:#c9f8ff;font-size:16px}
+.offer-preview-disclaimer{margin:10px 9px 12px;color:var(--dim);font-size:10px;line-height:1.45}
+.offer-preview-card .offer-open:disabled{opacity:.58;cursor:not-allowed}
 .offer-detail-card{overflow:hidden;border:1px solid rgba(61,235,255,.25);border-radius:20px;background:linear-gradient(150deg,rgba(20,28,57,.95),rgba(8,15,32,.98));box-shadow:0 12px 30px rgba(0,0,0,.25)}
 .offer-detail-image{display:block;width:100%;max-height:230px;aspect-ratio:1.52;object-fit:cover}
 .offer-detail-body{padding:17px}

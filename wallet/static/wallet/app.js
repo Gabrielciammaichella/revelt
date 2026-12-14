@@ -209,6 +209,23 @@ function renderOffers() {
 }
 
 function renderOfferSections(offers) {
+  const previewProjects = [
+    { name: 'Proyecto aeronáutico 1', image: 'comercio-proyecto-diario-preview.jpg', amount: 20000 },
+    { name: 'Proyecto aeronáutico 2', image: 'proyecto-aeronautico-02.jpg', amount: 50000 },
+    { name: 'Proyecto aeronáutico 3', image: 'proyecto-aeronautico-03.jpg', amount: 130000 },
+  ];
+  const previewCard = `<section class="offer-group offer-group-preview" aria-labelledby="offers-preview-title">
+    <div class="offer-group-heading"><h4 id="offers-preview-title">Proyectos aeronáuticos</h4><span>3 proyectos · Vista informativa</span></div>
+    <p class="offer-group-intro">Revelt describe su actividad como tradeo de boletos de avión y participación en el sector aeronáutico.</p>
+    <p class="offer-preview-disclaimer">Aportes y ciclos de referencia. Los resultados dependen de operaciones reales, pueden variar y no están garantizados. Esta vista no permite adquirir los proyectos.</p>
+    <div class="commerce-grid">${previewProjects.map((project, index) => `<article class="commerce-card offer-card offer-preview-card">
+      <div class="commerce-art"><img src="/static/wallet/${project.image}" alt="${escapeHtml(project.name)}" loading="lazy"><span class="commerce-index">${String(index + 1).padStart(2, '0')}</span></div>
+      <div class="commerce-caption"><i class="commerce-accent" aria-hidden="true"></i><span>${escapeHtml(project.name)}</span></div>
+      <div class="offer-metrics"><div><small>Aporte de referencia</small><b>${money(project.amount)}</b></div><div><small>Ciclo de referencia</small><b>180 días</b></div></div>
+      <p class="offer-preview-disclaimer">Proyecto relacionado con operaciones de compraventa de boletos aéreos.</p>
+      <button class="btn btn-sm offer-open" type="button" disabled>Vista informativa · compra no habilitada</button>
+    </article>`).join('')}</div>
+  </section>`;
   const groups = [
     { key: 'basic', title: 'Básicos', intro: 'Cada comercio indica el plazo y cuándo se acreditan sus ganancias.' },
     { key: 'daily', title: 'Ganancias por ciclo diario', intro: 'La ganancia se acredita cada día. El último día también se devuelve el ingreso inicial.' },
@@ -216,7 +233,7 @@ function renderOfferSections(offers) {
     { key: 'superhot', title: '🔥 Línea Súper Hot', intro: 'Ganancia diaria durante el ciclo y devolución del ingreso al cierre.', badge: 'badge-superhot.jpg', badgeAlt: 'Línea Súper Hot' },
   ];
   $('offers-count').textContent = `${offers.length} ofertas`;
-  $('offers-list').innerHTML = groups.map(group => {
+  $('offers-list').innerHTML = previewCard + groups.map(group => {
     const items = offers.filter(offer => offer.category === group.key);
     const cardTheme = { daily: 'offer-card-daily', hot: 'offer-card-hot', superhot: 'offer-card-superhot' }[group.key] || '';
     const cards = items.map((offer, index) => {
