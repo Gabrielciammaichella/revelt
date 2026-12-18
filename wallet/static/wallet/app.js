@@ -146,6 +146,7 @@ let dailyNewsStorageKey = '';
 
 function showDailyNews() {
   if (!state.user) return;
+  if (showNewPackagesNews()) return;
   const date = new Date();
   const dayKey = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
   dailyNewsStorageKey = `revelt-news-${state.user.id}-${dayKey}`;
@@ -156,7 +157,31 @@ function showDailyNews() {
   $('daily-news').hidden = false;
 }
 
+let newPackagesNewsKey = '';
+
+function showNewPackagesNews() {
+  if (!state.user) return false;
+  newPackagesNewsKey = `revelt-new-packages-${state.user.id}-v1`;
+  try { if (localStorage.getItem(newPackagesNewsKey) === '1') return false; } catch (e) {}
+  const card = $('daily-news-card');
+  const art = $('daily-news-art');
+  card.dataset.newsType = 'packages';
+  art.className = 'news-art news-art-packages';
+  art.innerHTML = `<img src="/static/wallet/paquete-ciclo-diario-01.jpg" alt="Paquetes nuevos de ciclo diario" loading="eager"><span class="news-packages-tag">NUEVOS PAQUETES</span>`;
+  $('daily-news-kicker').textContent = 'NOVEDADES · CICLO DIARIO';
+  $('daily-news-title').textContent = 'Llegaron nuevos paquetes';
+  $('daily-news-copy').textContent = 'Conocé los cuatro paquetes nuevos, sus ingresos y ganancias diarias. Todos tienen un ciclo de 30 días.';
+  $('daily-news-cta').textContent = 'Ver nuevos paquetes';
+  $('daily-news-cta').onclick = () => openNewsDestination('packages');
+  $('daily-news-dots').hidden = true;
+  $('daily-news').hidden = false;
+  return true;
+}
+
 function paintDailyNews() {
+  const card = $('daily-news-card');
+  delete card.dataset.newsType;
+  $('daily-news-dots').hidden = false;
   const item = dailyNews[dailyNewsIndex];
   if (!item) return;
   const art = $('daily-news-art');
@@ -172,6 +197,11 @@ function paintDailyNews() {
 }
 
 function dismissDailyNews() {
+  if ($('daily-news-card').dataset.newsType === 'packages') {
+    $('daily-news').hidden = true;
+    try { localStorage.setItem(newPackagesNewsKey, '1'); } catch (e) {}
+    return;
+  }
   dailyNewsIndex += 1;
   try { localStorage.setItem(dailyNewsStorageKey, String(dailyNewsIndex)); } catch (e) {}
   if (dailyNewsIndex < dailyNews.length) paintDailyNews();
@@ -179,13 +209,18 @@ function dismissDailyNews() {
 }
 
 function openNewsDestination(destination) {
-  try { localStorage.setItem(dailyNewsStorageKey, String(dailyNews.length)); } catch (e) {}
+  if (destination === 'packages') {
+    try { localStorage.setItem(newPackagesNewsKey, '1'); } catch (e) {}
+  } else {
+    try { localStorage.setItem(dailyNewsStorageKey, String(dailyNews.length)); } catch (e) {}
+  }
   $('daily-news').hidden = true;
   if (destination === 'points') return go('s-redemptions');
   go('s-home');
   let attempts = 0;
+  const targetGroup = destination === 'packages' ? 'packages' : 'hot';
   const revealHot = () => {
-    const section = document.querySelector('.offer-group-hot');
+    const section = document.querySelector(`.offer-group-${targetGroup}`);
     if (section) section.scrollIntoView({behavior:'smooth', block:'start'});
     else if (attempts++ < 12) setTimeout(revealHot, 250);
   };
@@ -258,6 +293,7 @@ function renderOffers() {
 
 function renderOfferSections(offers) {
   const groups = [
+    { key: 'packages', title: 'Nuevos paquetes de ciclo diario', intro: 'Cuatro paquetes nuevos con pagos diarios y ciclos de 30 días.' },
     { key: 'proyecto', title: 'Proyectos aeronáuticos', intro: 'Revelt describe su actividad como tradeo de boletos de avión y participación en el sector aeronáutico.' },
     { key: 'basic', title: 'Básicos', intro: 'Cada comercio indica el plazo y cuándo se acreditan sus ganancias.' },
     { key: 'daily', title: 'Ganancias por ciclo diario', intro: 'La ganancia se acredita cada día. El último día también se devuelve el ingreso inicial.' },
@@ -267,7 +303,7 @@ function renderOfferSections(offers) {
   $('offers-count').textContent = `${offers.length} ofertas`;
   $('offers-list').innerHTML = groups.map(group => {
     const items = offers.filter(offer => offer.category === group.key);
-    const cardTheme = { daily: 'offer-card-daily', hot: 'offer-card-hot', superhot: 'offer-card-superhot' }[group.key] || '';
+    const cardTheme = { packages: 'offer-card-daily', daily: 'offer-card-daily', hot: 'offer-card-hot', superhot: 'offer-card-superhot' }[group.key] || '';
     const cards = items.map((offer, index) => {
       const amountAtMaturity = Number(offer.investment) + Number(offer.gain);
       const daily = offer.daily_gain != null;
@@ -293,7 +329,7 @@ function renderOfferSections(offers) {
       </article>`;
     }).join('');
     return `<section class="offer-group offer-group-${group.key}" aria-labelledby="offers-${group.key}-title">
-      <div class="offer-group-heading"><h4 id="offers-${group.key}-title">${group.title}</h4><span>${items.length} ${group.key === 'proyecto' ? 'proyectos' : 'comercios'}</span></div>
+      <div class="offer-group-heading"><h4 id="offers-${group.key}-title">${group.title}</h4><span>${items.length} ${group.key === 'proyecto' ? 'proyectos' : group.key === 'packages' ? 'paquetes' : 'comercios'}</span></div>
       <p class="offer-group-intro">${group.intro}</p>
      
       ${group.badge ? `<div class="category-promo"><img src="/static/wallet/${group.badge}" alt="${group.badgeAlt}" loading="lazy"></div>` : ''}
@@ -313,7 +349,7 @@ function renderOfferDetail() {
   if (!offer) return go('s-home');
   const maturityAmount = Number(offer.investment) + Number(offer.gain);
   const daily = offer.daily_gain != null;
-  const cardTheme = { proyecto: 'offer-detail-proyecto', daily: 'offer-detail-daily', hot: 'offer-detail-hot', superhot: 'offer-detail-superhot' }[offer.category] || '';
+  const cardTheme = { proyecto: 'offer-detail-proyecto', packages: 'offer-detail-daily', daily: 'offer-detail-daily', hot: 'offer-detail-hot', superhot: 'offer-detail-superhot' }[offer.category] || '';
   $('offer-detail').innerHTML = `<article class="offer-detail-card">
     <img class="offer-detail-image" src="${offer.image}" alt="${escapeHtml(offer.name)}">
     <div class="offer-detail-body ${cardTheme}">
