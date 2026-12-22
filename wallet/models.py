@@ -145,9 +145,10 @@ class Withdrawal(models.Model):
         ordering = ["-created_at"]
 
     def save(self, *args, **kwargs):
-        self.amount = q(self.amount)
-        self.fee = commission(self.amount)
-        self.net = q(self.amount - self.fee)
+        if self._state.adding:
+            self.amount = q(self.amount)
+            self.fee = commission(self.amount)
+            self.net = q(self.amount - self.fee)
         super().save(*args, **kwargs)
 
     def __str__(self):

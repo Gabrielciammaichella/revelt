@@ -2,7 +2,7 @@ from decimal import Decimal, ROUND_HALF_UP
 
 from django.utils import timezone
 
-FEE_RATE = Decimal("0.027")
+FEE_RATE = Decimal("0.10")
 REFERRAL_RATE = Decimal("0.10")
 WINDOW_START = 10
 WINDOW_END = 20

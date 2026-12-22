@@ -461,8 +461,6 @@ h1,h2,h3,h4{margin:0;letter-spacing:-.35px;font-family:"Bahnschrift SemiBold","B
 .news-art-hot{box-shadow:inset 0 0 40px rgba(255,48,57,.24)}
 .news-art-hot::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(115deg,transparent 38%,rgba(255,79,61,.5) 50%,transparent 61%);transform:translateX(-100%);animation:news-light-sweep 3.3s ease-in-out infinite}
 .news-art-points{box-shadow:inset 0 0 45px rgba(105,72,255,.32)}
-.news-art-packages{box-shadow:inset 0 0 42px rgba(61,235,255,.28)}
-.news-packages-tag{position:absolute;z-index:2;left:16px;bottom:16px;padding:7px 12px;border:1px solid rgba(61,235,255,.78);border-radius:999px;background:rgba(7,25,48,.84);color:#DFFFFF;font-size:12px;font-weight:900;letter-spacing:1px;box-shadow:0 0 18px rgba(61,235,255,.58)}
 .news-art-points>img{width:66%;object-fit:contain;object-position:left center;animation:rvpoints-prize-bob 3s ease-in-out infinite alternate}
 .news-hot-tag{position:absolute;z-index:2;left:16px;bottom:16px;padding:7px 12px;border:1px solid rgba(255,98,94,.85);border-radius:999px;background:rgba(122,12,29,.8);color:#fff;font-size:12px;font-weight:900;letter-spacing:1px;box-shadow:0 0 16px rgba(255,48,57,.72);animation:news-hot-pulse 1.8s ease-in-out infinite}
 .news-reward-stamp{position:absolute;z-index:2;right:13px;bottom:12px;width:135px;padding:10px;border:1px solid rgba(61,235,255,.62);border-radius:14px;background:rgba(7,12,31,.78);text-align:center;backdrop-filter:blur(6px);box-shadow:0 0 22px rgba(118,87,255,.48);animation:rvpoints-prize-bob 2s ease-in-out infinite}
